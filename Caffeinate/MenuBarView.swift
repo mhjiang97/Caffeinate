@@ -164,6 +164,12 @@ struct MenuBarView: View {
                         if isSelected {
                             guard manager.modes.count > 1 else { return }
                             manager.modes.remove(mode)
+                        } else if mode == .lid, !manager.hasLidPermission {
+                            Task {
+                                if await manager.installLidPermission() {
+                                    manager.modes.insert(.lid)
+                                }
+                            }
                         } else {
                             manager.modes.insert(mode)
                         }
@@ -183,6 +189,10 @@ struct MenuBarView: View {
                             if isSelected {
                                 Image(systemName: "checkmark")
                                     .font(.system(size: 9, weight: .semibold))
+                            } else if mode == .lid, !manager.hasLidPermission {
+                                Image(systemName: "lock.fill")
+                                    .font(.system(size: 9))
+                                    .foregroundStyle(.secondary)
                             }
                         }
                         .frame(maxWidth: .infinity)
@@ -276,7 +286,7 @@ struct MenuBarView: View {
                 .buttonStyle(.glass)
                 .tint(showSettings ? .accentColor : nil)
                 .help("Settings")
-                .popover(isPresented: $showSettings) { SettingsView() }
+                .popover(isPresented: $showSettings) { SettingsView(manager: manager) }
             Spacer()
             Button("Quit Caffeinate", systemImage: "power") { NSApp.terminate(nil) }
                 .buttonStyle(.glass)

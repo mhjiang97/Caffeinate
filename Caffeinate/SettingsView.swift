@@ -2,6 +2,7 @@ import ServiceManagement
 import SwiftUI
 
 struct SettingsView: View {
+    let manager: CaffeineManager
     @AppStorage("showMenuBarCountdown") private var showCountdown = true
     @AppStorage("showProgressRing") private var showProgressRing = true
     @AppStorage("activateOnLaunch") private var activateOnLaunch = false
@@ -35,11 +36,20 @@ struct SettingsView: View {
                     subtitle: "Open automatically on startup",
                     isOn: Binding(get: { launchAtLogin }, set: setLaunchAtLogin)
                 )
+                glassToggleRow(
+                    icon: "lock.shield",
+                    title: "Closed-Lid Permission",
+                    subtitle: "Toggle lid sleep without password",
+                    isOn: Binding(get: { manager.hasLidPermission }, set: setLidPermission)
+                )
             }
         }
         .padding(8)
         // The user may have changed this in System Settings since the popover was last shown.
-        .onAppear { launchAtLogin = Self.isLaunchAtLoginEnabled }
+        .onAppear {
+            launchAtLogin = Self.isLaunchAtLoginEnabled
+            manager.refreshLidPermission()
+        }
     }
 
     private static var isLaunchAtLoginEnabled: Bool {
@@ -62,6 +72,16 @@ struct SettingsView: View {
             SMAppService.openSystemSettingsLoginItems()
         }
         launchAtLogin = Self.isLaunchAtLoginEnabled
+    }
+
+    private func setLidPermission(_ enabled: Bool) {
+        Task {
+            if enabled {
+                _ = await manager.installLidPermission()
+            } else {
+                _ = await manager.revokeLidPermission()
+            }
+        }
     }
 
     private func glassToggleRow(

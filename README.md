@@ -5,7 +5,7 @@ A macOS menu bar app wrapping `/usr/bin/caffeinate` to keep your Mac awake on de
 ## Features
 
 - One-click toggle from the menu bar
-- Three modes — prevent idle sleep, prevent display sleep, prevent system sleep (combinable)
+- Four modes — prevent idle sleep, prevent display sleep, prevent system sleep, prevent lid-close sleep (combinable)
 - Optional timer with countdown shown next to the menu bar icon
 - Progress ring on the toggle button
 - Activate on launch
@@ -43,9 +43,9 @@ xcodebuild -project Caffeinate.xcodeproj -scheme Caffeinate -configuration Relea
 
 1. Launch Caffeinate — a cup-and-saucer icon appears in the menu bar
 2. Click it to open the popover
-3. Pick one or more modes (idle / display / system)
+3. Pick one or more modes (idle / display / system / lid-close)
 4. Optionally set a duration, then tap the cup to activate
-5. Click the gear icon to configure menu bar countdown, progress ring, activate-on-launch, and launch-at-login
+5. Click the gear icon to configure menu bar countdown, progress ring, activate-on-launch, launch-at-login, and closed-lid permission
 
 ## License
 
